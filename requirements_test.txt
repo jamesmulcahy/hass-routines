@@ -1,0 +1,5 @@
+# Matches the live Home Assistant (core 2026.11.1, Python 3.14).
+# pytest-homeassistant-custom-component stopped at 2026.10.4; core now publishes
+# pytest-homeassistant, released in step with Home Assistant.
+pytest-homeassistant==2026.11.1
+ruff==0.15.12
