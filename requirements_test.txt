@@ -3,3 +3,4 @@
 # pytest-homeassistant, released in step with Home Assistant.
 pytest-homeassistant==2026.11.1
 ruff==0.15.12
+ical==14.3.1

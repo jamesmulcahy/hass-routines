@@ -1,0 +1,8 @@
+{
+  "issues": {
+    "bad_todo_block": {
+      "title": "Routine notes need fixing",
+      "description": "The to-do block in the calendar event \"{summary}\" ({when}, calendar {calendar}) could not be used, so nothing is added for it: {problem}. Fix the event's notes in your calendar app; this issue clears itself once the notes parse."
+    }
+  }
+}
