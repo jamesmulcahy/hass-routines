@@ -49,7 +49,7 @@ Write it anywhere in an event's notes. Text before and after it is ignored.
 
 ```yaml
 todo:
-  clear: start+15m          # default: the event's end. Also "end+1h", or a clock time like "23:59"
+  clear: start+15m          # default: the event's end. Also "end+1h", or a clock time like "23:59" or "9:10am"
   oliver:
     add: start-2h           # default: the event's start
     items:
@@ -68,7 +68,7 @@ todo:
   card counts down to). **`clear`** is when the items this event added are removed. A kid's own `clear`
   overrides the one at the top.
 - **Times** are `start` or `end` of the event with an optional offset (`start-2h`, `end+15m`,
-  `start-1h30m`), or a clock time (`07:30`) on the event's date, in Home Assistant's time zone.
+  `start-1h30m`), or a clock time (`07:30`, or 12-hour: `7am`, `9:10pm`) on the event's date, in Home Assistant's time zone.
   Defaults: `add` = start, `due` = start, `clear` = end. An event with no duration therefore needs a
   `clear:`.
 - **Items** are `Text | mdi:icon`. The icon is optional (the `mdi:` prefix is too); it is stored as the

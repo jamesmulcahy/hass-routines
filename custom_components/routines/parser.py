@@ -143,7 +143,10 @@ _TIME_EXPR = re.compile(
             (?:(?P<h>\d+)\s*h)?\s*(?:(?P<m>\d+)\s*m)?)?$""",
     re.IGNORECASE | re.VERBOSE,
 )
-_CLOCK = re.compile(r"^(?P<h>\d{1,2}):(?P<m>\d{2})$")
+_CLOCK = re.compile(
+    r"^(?P<h>\d{1,2})(?::(?P<m>\d{2}))?\s*(?P<ap>[ap]\.?m\.?)?$",
+    re.IGNORECASE,
+)
 
 
 def _clean_expr(expr: str) -> str:
@@ -163,7 +166,7 @@ _EPOCH = datetime(2000, 1, 1, 12, 0, tzinfo=dt_util.UTC)
 
 
 def resolve_time(expr: str, start: datetime, end: datetime) -> datetime:
-    """Turn `start-1h30m`, `end+15m` or `HH:MM` into an absolute time.
+    """Turn `start-1h30m`, `end+15m`, `HH:MM` or `7am`/`9:10pm` into an absolute time.
 
     A clock time is on the date of the event's start, in the start's time zone
     (callers pass local times). Offsets are exact
@@ -172,8 +175,15 @@ def resolve_time(expr: str, start: datetime, end: datetime) -> datetime:
     """
     cleaned = _clean_expr(expr)
     if clock := _CLOCK.match(cleaned):
-        hour, minute = int(clock["h"]), int(clock["m"])
-        if hour > 23 or minute > 59:
+        hour, minute = int(clock["h"]), int(clock["m"] or 0)
+        meridiem = clock["ap"]
+        if meridiem is None and clock["m"] is None:
+            raise ValueError(f"'{expr}' is not a time: add minutes or am/pm (7:00, 7am)")
+        if meridiem:
+            if not 1 <= hour <= 12 or minute > 59:
+                raise ValueError(f"'{expr}' is not a valid clock time")
+            hour = hour % 12 + (12 if meridiem[0].lower() == "p" else 0)
+        elif hour > 23 or minute > 59:
             raise ValueError(f"'{expr}' is not a valid clock time")
         return start.replace(hour=hour, minute=minute, second=0, microsecond=0)
     match = _TIME_EXPR.match(cleaned)
