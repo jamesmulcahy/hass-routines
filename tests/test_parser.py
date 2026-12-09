@@ -200,7 +200,9 @@ def test_offsets_are_exact_across_dst() -> None:
     assert result.astimezone(UTC) == start.astimezone(UTC) - timedelta(hours=2)
 
 
-@pytest.mark.parametrize("expr", ["", "tomorrow", "start*2", "2h", "start+h", "start+5", "24:00", "7", "13pm", "0am", "7:60am"])
+@pytest.mark.parametrize(
+    "expr", ["", "tomorrow", "start*2", "2h", "start+h", "start+5", "24:00", "7", "13pm", "0am", "7:60am"]
+)
 def test_bad_time_expressions(expr: str) -> None:
     with pytest.raises(ValueError, match="time|amount"):
         resolve_time(expr, START, END)
