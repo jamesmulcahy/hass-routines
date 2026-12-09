@@ -182,6 +182,11 @@ END = START + timedelta(hours=1)
         ("start–2h", START - timedelta(hours=2)),
         ("23:59", datetime(2026, 12, 7, 23, 59, tzinfo=LA)),
         ("7:30", datetime(2026, 12, 7, 7, 30, tzinfo=LA)),
+        ("7am", datetime(2026, 12, 7, 7, 0, tzinfo=LA)),
+        ("9:10am", datetime(2026, 12, 7, 9, 10, tzinfo=LA)),
+        ("12am", datetime(2026, 12, 7, 0, 0, tzinfo=LA)),
+        ("12:30 PM", datetime(2026, 12, 7, 12, 30, tzinfo=LA)),
+        ("5pm", datetime(2026, 12, 7, 17, 0, tzinfo=LA)),
     ],
 )
 def test_time_expressions(expr: str, expected: datetime) -> None:
@@ -195,7 +200,7 @@ def test_offsets_are_exact_across_dst() -> None:
     assert result.astimezone(UTC) == start.astimezone(UTC) - timedelta(hours=2)
 
 
-@pytest.mark.parametrize("expr", ["", "tomorrow", "start*2", "2h", "start+h", "start+5", "24:00"])
+@pytest.mark.parametrize("expr", ["", "tomorrow", "start*2", "2h", "start+h", "start+5", "24:00", "7", "13pm", "0am", "7:60am"])
 def test_bad_time_expressions(expr: str) -> None:
     with pytest.raises(ValueError, match="time|amount"):
         resolve_time(expr, START, END)
@@ -207,3 +212,13 @@ def test_clear_must_follow_add() -> None:
     assert spec is not None
     with pytest.raises(ValueError, match="not after add"):
         resolve_kid_times(spec, spec.kids[0], START, START)
+
+
+def test_library_day_block_with_12_hour_times() -> None:
+    notes = "todo:\n    clear: 9:10am\n    oliver:\n      add: 7am\n      items:\n        - Library Books\n\n"
+    spec = parse_todo_block(notes, ["oliver"])
+    assert spec is not None
+    kid = spec.kids[0]
+    times = resolve_kid_times(spec, kid, START, END)
+    assert times.add_at == datetime(2026, 12, 7, 7, 0, tzinfo=LA)
+    assert times.clear_at == datetime(2026, 12, 7, 9, 10, tzinfo=LA)
